@@ -121,7 +121,7 @@ def main():
     """主函数"""
     print("=== 电子书阅读器 ===")
 
-    # access_code = "623b33f09148fac9cdb4bb759b1fa3ed"
+    # access_code = "24c9b20b48e25fdc10fe2d05b20c1443"
 
     # appid = "1211911890"
     # appKey = "K16yRiT50ERBKk48QfCvnqGBTFINftYV"
@@ -138,6 +138,7 @@ def main():
     # print(response.text.encode('utf8').decode('utf8'))
     # json_data = json.loads(response.text)
     # access_token = json_data.get("access_token")
+    # print("access_token: ", access_token)
     # 在实际应用中，您需要提供真实的百度云盘访问令牌
     access_token = "121.97f8fe2ad37c0bb445e465f2f24ce5c3.Y5kQ0lLrWlVlU6Pp0TAj7pdDTYlnO-mqkdYKNuQ.Nk5hRQ"
     

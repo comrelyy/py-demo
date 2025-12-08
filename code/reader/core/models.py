@@ -4,13 +4,15 @@
 
 class Book:
     """电子书模型"""
-    def __init__(self, id, title, file_path, file_format, size, dlink):
+    def __init__(self, id, title, file_path, file_format, size,thumb_url="", dlink="", author=""):
         self.id = id
         self.title = title
         self.file_path = file_path
         self.file_format = file_format.lower()
         self.size = size
+        self.thumb_url = thumb_url
         self.dlink = dlink
+        self.author = author
     
     def __str__(self):
         return f"{self.title} by {self.id} ({self.file_format})"

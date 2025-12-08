@@ -40,43 +40,46 @@ class BaiduCloudClient:
         }
 
         response = requests.request("GET", url, headers=headers, data = payload, files = files)
+        response_text = response.content.decode('unicode-escape')
+        print(response_text)
+        json_data = json.loads(response.text)
+        raw_book_list = json_data.get("list", [])
 
-        print(response.content.decode('unicode-escape'))
-        sample_books = [
-            {
-                "id": "1",
-                "title": "Python编程：从入门到实践",
-                "file_path": f"{directory_path}/python_crash_course.epub",
-                "file_format": "epub",
-                "size": 5242880  # 5MB
-            },
-            {
-                "id": "2",
-                "title": "算法导论",
-                "author": "托马斯·科尔曼",
-                "file_path": f"{directory_path}/introduction_to_algorithms.pdf",
-                "file_format": "pdf",
-                "size": 10485760  # 10MB
-            },
-            {
-                "id": "3",
-                "title": "三体",
-                "author": "刘慈欣",
-                "file_path": f"{directory_path}/three_body.txt",
-                "file_format": "txt",
-                "size": 2097152  # 2MB
-            }
-        ]
+        # sample_books = [
+        #     {
+        #         "id": "1",
+        #         "title": "Python编程：从入门到实践",
+        #         "file_path": f"{directory_path}/python_crash_course.epub",
+        #         "file_format": "epub",
+        #         "size": 5242880  # 5MB
+        #     },
+        #     {
+        #         "id": "2",
+        #         "title": "算法导论",
+        #         "author": "托马斯·科尔曼",
+        #         "file_path": f"{directory_path}/introduction_to_algorithms.pdf",
+        #         "file_format": "pdf",
+        #         "size": 10485760  # 10MB
+        #     },
+        #     {
+        #         "id": "3",
+        #         "title": "三体",
+        #         "author": "刘慈欣",
+        #         "file_path": f"{directory_path}/three_body.txt",
+        #         "file_format": "txt",
+        #         "size": 2097152  # 2MB
+        #     }
+        # ]
         
         books = []
-        for book_data in sample_books:
+        for book_data in raw_book_list:
             book = Book(
-                id=book_data["id"],
-                title=book_data["title"],
-                author=book_data["author"],
-                file_path=book_data["file_path"],
-                file_format=book_data["file_format"],
-                size=book_data["size"]
+                id=book_data["fs_id"],
+                title=book_data["server_filename"],
+                file_path=book_data["path"],
+                file_format=book_data["server_filename"].split(".")[-1],
+                size=book_data["size"] / 1000 / 1024,# 转换为MB
+                thumb_url=book_data["thumbs"],
             )
             books.append(book)
             
@@ -96,13 +99,40 @@ class BaiduCloudClient:
         filename = os.path.basename(book.file_path)
         local_file_path = os.path.join(local_path, filename)
         
+        url = "https://pan.baidu.com/rest/2.0/xpan/multimedia?method=filemetas&fsids=%5B{}%5D&access_token={}&dlink=1&thumb=1".format(book.id, self.access_token)
+
+        payload = {}
+        files = {}
+        headers = {
+          'User-Agent': 'pan.baidu.com'
+        }
+
+        response = requests.request("GET", url, headers=headers, data = payload, files = files)
+        response_text = response.content.decode('unicode-escape')
+        print(response_text)
+        json_data = json.loads(response.text)
         # 在实际应用中，这里会通过百度云盘API下载文件
         # 为演示目的，我们创建一个占位文件
-        with open(local_file_path, "w", encoding="utf-8") as f:
-            f.write(f"这是《{book.title}》的模拟内容。\n")
-            f.write(f"作者：{book.author}\n")
-            f.write("这只是一个模拟文件，用于演示百度云盘下载功能。\n")
-            f.write("在实际应用中，这里会有真实的电子书内容。\n")
+
+
+        dlink = json_data["list"][0]["dlink"]
+        book.dlink = dlink
+
+        payload = {}
+        files = {}
+        headers = {
+          'User-Agent': 'pan.baidu.com'
+        }
+
+        download_response = requests.request("GET", dlink+"&access_token="+self.access_token, headers=headers, data = payload, files = files,stream=True)
+       ## print(download_response.content.decode('unicode-escape'))
+        download_response.raise_for_status()
+        with open(local_file_path, "wb") as f:
+            for chunk in download_response.iter_content(chunk_size=8192):
+                f.write(chunk)
+            # f.write(f"作者：{book.author}\n")
+            # f.write("这只是一个模拟文件，用于演示百度云盘下载功能。\n")
+            # f.write("在实际应用中，这里会有真实的电子书内容。\n")
         
         print(f"已从百度云盘下载书籍：{book.title} 到 {local_file_path}")
         return local_file_path

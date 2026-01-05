@@ -13,9 +13,22 @@ class Book:
         self.thumb_url = thumb_url
         self.dlink = dlink
         self.author = author
+        self.is_downloaded = False
     
     def __str__(self):
         return f"{self.title} by {self.id} ({self.file_format})"
+
+class Chapter:
+    """章节模型"""
+    def __init__(self, id, book_id, title, position=0, content=""):
+        self.id = id
+        self.book_id = book_id
+        self.title = title
+        self.position = position  # 章节在书中的位置（字节或页码）
+        self.content = content
+    
+    def __str__(self):
+        return f"{self.title} (Chapter {self.position})"
 
 class ReadingProgress:
     """阅读进度模型"""

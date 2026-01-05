@@ -21,7 +21,7 @@ class EbookReaderApp:
         self.baidu_client = BaiduCloudClient(access_token=baidu_access_token)
         self.parser = EbookParser()
         self.progress_tracker = ProgressTracker()
-        self.downloaded_books = {}  # 存储已下载书籍的本地路径
+        self.downloaded_books = {465667884850238: "./downloads/小灰漫画算法合集（共3册）.epub",123456789012345: "/ebooks/其他电子书.pdf"}  # 存储已下载书籍的本地路径
     
     def list_books_from_cloud(self, directory_path="/ebooks"):
         """
@@ -71,7 +71,7 @@ class EbookReaderApp:
         
         try:
             # 解析电子书
-            content, metadata = self.parser.parse(local_path, book.file_format)
+            chapters, metadata = self.parser.parse(local_path, book.file_format)
             print(f"成功解析电子书，格式: {metadata['format']}")
             
             # 获取总位置数
@@ -92,7 +92,9 @@ class EbookReaderApp:
             
             # 模拟阅读过程
             print("\n[模拟阅读内容]")
-            print(content[:500] + ("..." if len(content) > 500 else ""))
+            for chapter in chapters:
+                print(f"\n=== 章节 {chapter.position}：{chapter.title} ===")
+                print(chapter.content[:500] + ("..." if len(chapter.content) > 500 else ""))
             
             # 模拟用户阅读并更新进度
             new_position = min(position + 1000, total_positions)  # 模拟阅读了1000个单位
@@ -146,19 +148,25 @@ def main():
     app = EbookReaderApp(baidu_access_token=access_token)
     
     # 从百度云盘获取电子书列表
-    books = app.list_books_from_cloud("/ebooks")
+#    books = app.list_books_from_cloud("/ebooks")
     
-    if not books:
-        print("没有可阅读的电子书。")
-        return
+#    if not books:
+#        print("没有可阅读的电子书。")
+#        return
     
     # 下载第一本书籍进行演示
-    selected_book = books[0]
-    print(f"\n选择下载书籍: {selected_book.title}")
+#    selected_book = books[0]
+#    print(f"\n选择下载书籍: {selected_book.title}")
     
     # 下载书籍
-    local_path = app.download_book(selected_book)
-    
+#    local_path = app.download_book(selected_book)
+    selected_book = Book(
+                id=465667884850238,
+                title="小灰漫画算法合集（共3册）.epub",
+                file_path="/ebooks/小灰漫画算法合集（共3册）.epub",
+                file_format="epub",
+                size=184596045 / 1000 / 1024,# 转换为MB
+            )
     # 阅读书籍
     app.read_book(selected_book)
     

@@ -3,7 +3,10 @@
 支持多种电子书格式的解析
 """
 import os
-from .models import Book
+from .models import Book, Chapter
+from ebooklib import epub, ITEM_DOCUMENT, ITEM_IMAGE, ITEM_STYLE
+from bs4 import BeautifulSoup
+import lxml.html as xhtml
 
 class EbookParser:
     """电子书解析器"""
@@ -86,21 +89,34 @@ class EbookParser:
         """
         # 在实际应用中，需要安装并使用epub库
         # 示例代码：
-        # import epub
-        # book = epub.read_epub(file_path)
-        # content = ""
-        # for item in book.get_items():
-        #     if item.get_type() == ebooklib.ITEM_DOCUMENT:
-        #         content += item.get_content().decode('utf-8')
         
+        book = epub.read_epub(file_path)
+        chapters = []
+        index = 0
+        for item in book.get_items():
+            if index > 6:
+                break
+            if item.get_type() == ITEM_DOCUMENT:
+                print(item)
+                chapter_id = item.get_id()
+                chapter_title = item.get_name().split("/")[-1].replace(".xhtml", "").replace(".html", "")
+               # chapter_position = item.get_position()
+                chapter = Chapter(chapter_id, 465667884850238, chapter_title)
+                chapters.append(chapter)
+                index += 1
+                content = item.get_content().decode('utf-8')
+               ## tree = xhtml.fromstring(content)
+               # content_text  = " ".join([text.strip() for text in tree.xpath("//text()") if text.strip()])
+                print(content)
+                
         metadata = {
             'format': 'epub',
-            'total_chapters': 20,  # 示例章节数
+            'total_chapters': len(chapters),  # 示例章节数
             'total_chars': 80000  # 示例字符数
         }
         
-        content = f"这是EPUB文件 {os.path.basename(file_path)} 的模拟内容"
-        return content, metadata
+        #content = f"这是EPUB文件 {os.path.basename(file_path)} 的模拟内容"
+        return chapters, metadata
     
     def get_total_positions(self, metadata):
         """
